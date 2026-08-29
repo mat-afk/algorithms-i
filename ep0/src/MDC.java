@@ -20,17 +20,13 @@
 public class MDC {
 
     public static Bezout mdcIter(long a, long b) {
-        long c = a;
-        long d = b;
-        long previousC = 0;
-
-        while (d != 0) {
-            previousC = c;
-            c = d;
-            d = previousC % d;
+        while (b != 0) {
+            long temp = a;
+            a = b;
+            b = temp % b;
         }
 
-        return new Bezout(c);
+        return new Bezout(a);
     }
 
     public static Bezout mdcRec(long a, long b) {
