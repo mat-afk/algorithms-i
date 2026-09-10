@@ -19,11 +19,11 @@
 
 public class MDC {
 
-    public static boolean isEven(long x) {
+    private static boolean isEven(long x) {
         return (x & 1L) == 0;
     }
 
-    public static boolean isOdd(long x) {
+    private static boolean isOdd(long x) {
         return !isEven(x);
     }
 
