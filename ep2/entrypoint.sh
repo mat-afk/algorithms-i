@@ -8,7 +8,7 @@ IO="io"
 
 mkdir -p $BIN
 
-javac-introcs -d $BIN $SRC/Pentomino.java $SRC/PentominoPieces.java
+javac-introcs -d $BIN $SRC/Pentomino.java
 cd $BIN
 
 case $1 in
