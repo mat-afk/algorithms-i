@@ -33,6 +33,7 @@ public class Pentomino {
 
     private static final char[] NAMES = { 'F', 'I', 'L', 'N', 'P', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z' };
     private static final int[][][] PIECES = { F, I, L, N, P, T, U, V, W, X, Y, Z };
+    private static final int[][][][] ORIENTATIONS = orientations(PIECES);
 
     private static int[][] rotatedByQuarterTurns(int[][] piece, int quarterTurns) {
         int[][] rotated = new int[piece.length][2];
@@ -108,14 +109,26 @@ public class Pentomino {
         }
     }
 
-    private static int[][][] orientations(int[][] piece) {
-        int[][] reflected = reflected(piece);
+    private static int[][] copyPiece(int[][] piece) {
+        int[][] copy = new int[piece.length][2];
 
-        final int[][][] orientations = {
-                piece,
-                rotated90(piece),
-                rotated180(piece),
-                rotated270(piece),
+        for (int i = 0; i < piece.length; i++) {
+            copy[i][0] = piece[i][0];
+            copy[i][1] = piece[i][1];
+        }
+
+        return copy;
+    }
+
+    private static int[][][] orientations(int[][] piece) {
+        int[][] original = copyPiece(piece);
+        int[][] reflected = reflected(original);
+
+        int[][][] orientations = {
+                original,
+                rotated90(original),
+                rotated180(original),
+                rotated270(original),
                 reflected,
                 rotated90(reflected),
                 rotated180(reflected),
@@ -129,11 +142,176 @@ public class Pentomino {
         return orientations;
     }
 
-    public static boolean solve(char[][] board) {
+    private static int[][][][] orientations(int[][][] pieces) {
+        int n = pieces.length;
+        int[][][][] orientations = new int[n][][][];
+
+        for (int i = 0; i < n; i++) {
+            orientations[i] = orientations(pieces[i]);
+        }
+
+        return orientations;
+    }
+
+    private static boolean canPlace(char[][] board, int[][] piece, int startRow, int startCol) {
+        int rows = board.length;
+        int cols = board[0].length;
+
+        for (int i = 0; i < piece.length; i++) {
+            int[] cell = piece[i];
+
+            int row = startRow + cell[1];
+            int col = startCol + cell[0];
+
+            // a célula precisa estar dentro do tabuleiro
+            if (row < 0 || row >= rows || col < 0 || col >= cols) {
+                return false;
+            }
+
+            // só podemos ocupar células livres
+            if (board[row][col] != '\0') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static void place(char[][] board, int[][] piece, int startRow, int startCol, char name) {
+        for (int i = 0; i < piece.length; i++) {
+            int[] cell = piece[i];
+
+            int row = startRow + cell[1];
+            int col = startCol + cell[0];
+
+            board[row][col] = name;
+        }
+    }
+
+    private static void remove(char[][] board, int[][] piece, int startRow, int startCol) {
+        for (int i = 0; i < piece.length; i++) {
+            int[] cell = piece[i];
+
+            int row = startRow + cell[1];
+            int col = startCol + cell[0];
+
+            board[row][col] = '\0';
+        }
+    }
+
+    private static int[] findFreeCell(char[][] board) {
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[row].length; col++) {
+                if (board[row][col] == '\0') {
+                    return new int[] { row, col };
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static boolean backtrack(char[][] board, boolean[] used) {
+        int[] freeCell = findFreeCell(board);
+
+        if (freeCell == null) {
+            return true;
+        }
+
+        int freeRow = freeCell[0];
+        int freeCol = freeCell[1];
+
+        for (int i = 0; i < PIECES.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+
+            for (int j = 0; j < ORIENTATIONS[i].length; j++) {
+                int[][] orientation = ORIENTATIONS[i][j];
+
+                for (int k = 0; k < orientation.length; k++) {
+                    int[] cell = orientation[k];
+
+                    int startRow = freeRow - cell[1];
+                    int startCol = freeCol - cell[0];
+
+                    if (!canPlace(board, orientation, startRow, startCol)) {
+                        continue;
+                    }
+
+                    place(board, orientation, startRow, startCol, NAMES[i]);
+                    used[i] = true;
+
+                    if (backtrack(board, used)) {
+                        return true;
+                    }
+
+                    // a tentativa não levou a uma solução, então devemos desfazer as alterações
+                    remove(board, orientation, startRow, startCol);
+                    used[i] = false;
+                }
+            }
+        }
+
         return false;
     }
 
+    public static boolean solve(char[][] board) {
+        if (board == null) {
+            return false;
+        }
+
+        if (board.length == 0) {
+            return true;
+        }
+
+        if (board[0] == null) {
+            return false;
+        }
+
+        int cols = board[0].length;
+
+        // o tabuleiro deve ser retângular
+        for (int i = 0; i < board.length; i++) {
+            char[] row = board[i];
+
+            if (row == null || row.length != cols) {
+                return false;
+            }
+        }
+
+        return backtrack(board, new boolean[PIECES.length]);
+    }
+
     public static void main(String[] args) {
-        StdOut.println(orientations(F).length);
+        int rows = StdIn.readInt();
+        int cols = StdIn.readInt();
+        int blocked = StdIn.readInt();
+
+        boolean shouldTranspose = cols > rows;
+
+        if (shouldTranspose) {
+            int temp = rows;
+            rows = cols;
+            cols = temp;
+        }
+
+        char[][] board = new char[rows][cols];
+
+        for (int i = 0; i < blocked; i++) {
+            int blocedRow = StdIn.readInt();
+            int blockedCol = StdIn.readInt();
+
+            board[blocedRow][blockedCol] = 'B';
+        }
+
+        solve(board);
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                StdOut.print(board[i][j]);
+            }
+            StdOut.println();
+        }
     }
 }
