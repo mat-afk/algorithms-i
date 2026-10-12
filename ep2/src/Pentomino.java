@@ -208,18 +208,19 @@ public class Pentomino {
             }
         }
 
-        return null;
+        return new int[] { -1, -1 };
     }
 
     private static boolean backtrack(char[][] board, boolean[] used) {
         int[] freeCell = findFreeCell(board);
 
-        if (freeCell == null) {
-            return true;
-        }
-
         int freeRow = freeCell[0];
         int freeCol = freeCell[1];
+
+        // nenhuma célula livre foi encontrada
+        if (freeRow == -1 || freeCol == -1) {
+            return true;
+        }
 
         for (int i = 0; i < PIECES.length; i++) {
             if (used[i]) {
@@ -256,6 +257,21 @@ public class Pentomino {
         return false;
     }
 
+    private static char[][] transpose(char[][] board) {
+        int rows = board.length;
+        int cols = board[0].length;
+
+        char[][] transposed = new char[cols][rows];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                transposed[j][i] = board[i][j];
+            }
+        }
+
+        return transposed;
+    }
+
     public static boolean solve(char[][] board) {
         if (board == null) {
             return false;
@@ -269,6 +285,7 @@ public class Pentomino {
             return false;
         }
 
+        int rows = board.length;
         int cols = board[0].length;
 
         // o tabuleiro deve ser retângular
@@ -280,21 +297,30 @@ public class Pentomino {
             }
         }
 
-        return backtrack(board, new boolean[PIECES.length]);
+        // se houver mais colunas que linhas, transpomos board para melhorar a
+        // eficiência
+        boolean shouldTranspose = cols > rows;
+
+        char[][] workingBoard = shouldTranspose ? transpose(board) : board;
+
+        boolean solved = backtrack(workingBoard, new boolean[PIECES.length]);
+
+        // copia a solução de volta para a orientação original
+        if (solved && shouldTranspose) {
+            for (int i = 0; i < rows; i++) {
+                for (int j = 0; j < cols; j++) {
+                    board[i][j] = workingBoard[j][i];
+                }
+            }
+        }
+
+        return solved;
     }
 
     public static void main(String[] args) {
         int rows = StdIn.readInt();
         int cols = StdIn.readInt();
         int blocked = StdIn.readInt();
-
-        boolean shouldTranspose = cols > rows;
-
-        if (shouldTranspose) {
-            int temp = rows;
-            rows = cols;
-            cols = temp;
-        }
 
         char[][] board = new char[rows][cols];
 
