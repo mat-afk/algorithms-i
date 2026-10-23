@@ -38,34 +38,34 @@ public class Polygon {
     }
 
     /*
-     * um ponto p está contido no polígono se existem vértices q e r tais que
-     * p está à esquerda de pivot-q e p está à direita de pivot-r
+     * um ponto p está contido no polígono se ele está em algum triângulo p_0 p_i
+     * p_i+1, isto é, se ele está na mesma direção que todos os vetores p_0-p_i,
+     * p_i-p_i+1 e p_i+1-p0.
      */
     public boolean contains(Point p) {
-        int lo = 0, hi = vertices.length;
-        boolean qFound = false;
+        for (int i = 0, j = 1; j < vertices.length; j = i++) {
+            Point q = vertices[i];
+            Point r = vertices[j];
 
-        while (lo < hi) {
-            int mid = lo + (hi - lo) / 2;
-            Point q = vertices[mid];
+            long d1 = p.cross(q, r);
+            long d2 = p.cross(r, pivot);
+            long d3 = p.cross(pivot, q);
 
-            long cross = p.cross(q, pivot);
+            if (d1 == 0 || d2 == 0 || d3 == 0)
+                return true;
 
-            // p está à esquerda do vetor pivot-q
-            if (cross > 0) {
-                lo = mid + 1;
-                qFound = true;
-            } else {
-                hi = mid;
+            if (d1 < 0 && d2 < 0 && d3 < 0)
+                return true;
 
-                /* encontramos um vértice r tal que p não está à esquerda de pivot-r */
-                if (qFound) {
-                    return true;
-                }
-            }
+            if (d1 > 0 && d2 > 0 && d3 > 0)
+                return true;
         }
 
         return false;
+    }
+
+    public Point[] vertices() {
+        return vertices;
     }
 
     private static Point choosePivot(Point[] vertices) {
