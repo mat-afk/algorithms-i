@@ -9,4 +9,8 @@ public class Point {
     public long cross(Point a, Point b) {
         return (a.x - b.x) * (y - b.y) - (a.y - b.y) * (x - b.x);
     }
+
+    public String toString() {
+        return String.format("%d %d", x, y);
+    }
 }
