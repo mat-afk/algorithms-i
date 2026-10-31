@@ -1,4 +1,5 @@
 public class Point {
+
     public final int x, y;
 
     public Point(int x, int y) {
@@ -7,7 +8,10 @@ public class Point {
     }
 
     public long cross(Point a, Point b) {
-        return (a.x - b.x) * (y - b.y) - (a.y - b.y) * (x - b.x);
+        return (
+            ((long) a.x - x) * ((long) b.y - y) -
+            ((long) a.y - y) * ((long) b.x - x)
+        );
     }
 
     public String toString() {
