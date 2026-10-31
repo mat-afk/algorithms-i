@@ -2,6 +2,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 
 class CounterclockwiseComparator implements Comparator<Point> {
+
     private final Point pivot;
 
     public CounterclockwiseComparator(Point pivot) {
@@ -10,65 +11,80 @@ class CounterclockwiseComparator implements Comparator<Point> {
 
     @Override
     public int compare(Point a, Point b) {
-        long cross = b.cross(a, pivot);
+        long cross = pivot.cross(a, b);
 
-        if (cross > 0) {
-            return -1;
-        }
-
-        if (cross < 0) {
-            return 1;
-        }
-
+        if (cross > 0) return -1;
+        if (cross < 0) return 1;
         return 0;
     }
 }
 
 public class Polygon {
+
     public final Point[] vertices;
-    public final Point pivot;
 
     public Polygon(Point[] vertices) {
-        Point pivot = choosePivot(vertices);
+        int k = choosePivot(vertices);
+        Point pivot = vertices[k];
 
-        Arrays.sort(vertices, new CounterclockwiseComparator(pivot));
+        int n = vertices.length;
+        Point[] otherVertices = new Point[n - 1];
 
-        this.vertices = vertices;
-        this.pivot = pivot;
+        for (int i = 0, j = 0; i < n; i++) {
+            if (i != k) {
+                otherVertices[j++] = vertices[i];
+            }
+        }
+
+        Arrays.sort(otherVertices, new CounterclockwiseComparator(pivot));
+
+        Point[] ordered = new Point[n];
+        ordered[0] = pivot;
+
+        for (int i = 1; i < n; i++) {
+            ordered[i] = otherVertices[i - 1];
+        }
+
+        this.vertices = ordered;
     }
 
     /*
      * um ponto p está contido no polígono se ele está em algum triângulo p_0 p_i
      * p_i+1, isto é, se ele está na mesma direção que todos os vetores p_0-p_i,
      * p_i-p_i+1 e p_i+1-p0.
+     *
+     * faremos busca binária nos triângulos do polígono.
      */
     public boolean contains(Point p) {
-        for (int i = 0, j = 1; j < vertices.length; j = i++) {
-            Point q = vertices[i];
-            Point r = vertices[j];
+        int n = vertices.length;
 
-            long d1 = p.cross(q, r);
-            long d2 = p.cross(r, pivot);
-            long d3 = p.cross(pivot, q);
+        Point pivot = vertices[0];
+        int lo = 1; // lembre que vertices[0] é o pivot
+        int hi = n - 1;
 
-            if (d1 == 0 || d2 == 0 || d3 == 0)
-                return true;
+        if (pivot.cross(vertices[lo], p) < 0) return false;
 
-            if (d1 < 0 && d2 < 0 && d3 < 0)
-                return true;
+        if (pivot.cross(p, vertices[hi]) < 0) return false;
 
-            if (d1 > 0 && d2 > 0 && d3 > 0)
-                return true;
+        while (hi - lo > 1) {
+            int mid = lo + (hi - lo) / 2;
+            Point q = vertices[mid];
+
+            if (pivot.cross(q, p) > 0) {
+                lo = mid;
+            } else {
+                hi = mid;
+            }
         }
 
-        return false;
+        return vertices[lo].cross(vertices[lo + 1], p) > 0;
     }
 
     public Point[] vertices() {
         return vertices;
     }
 
-    private static Point choosePivot(Point[] vertices) {
+    private static int choosePivot(Point[] vertices) {
         int j = 0;
 
         for (int i = 1; i < vertices.length; i++) {
@@ -82,6 +98,6 @@ public class Polygon {
             }
         }
 
-        return vertices[j];
+        return j;
     }
 }
