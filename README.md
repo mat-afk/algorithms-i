@@ -90,7 +90,7 @@ The introcs installation instructions are available on the
 Run the common launcher from the repository root:
 
 ```bash
-./run.sh <directory> [command] [arguments]
+bash run.sh <directory> [command] [arguments]
 ```
 
 The launcher finds the requested EP directory and delegates to its
@@ -99,16 +99,16 @@ command. For example:
 
 ```bash
 # Check EP0 against its supplied expected output
-./run.sh ep0 diff
+bash run.sh ep0 diff
 
 # Run EP2's 6-by-10 sample board
-./run.sh ep2 test 00
+bash run.sh ep2 test 00
 
 # Generate EP3's output for sample 03a
-./run.sh ep3 test 03a
+bash run.sh ep3 test 03a
 
 # Compare EP4's array-based and treap-based implementations
-./run.sh ep4 compare test0
+bash run.sh ep4 compare test0
 ```
 
 Without a command, EP0 and EP1 read pairs of integers from standard input. EP2

@@ -77,16 +77,16 @@ From the repository root:
 
 ```bash
 # Read pairs interactively or through standard-input redirection
-./run.sh ep0
+bash run.sh ep0
 
 # Run against the supplied input and print the results
-./run.sh ep0 test
+bash run.sh ep0 test
 
 # Compare the results with io/sol; no diff output means success
-./run.sh ep0 diff
+bash run.sh ep0 diff
 
 # Example using a single pair
-printf '48 18\n' | ./run.sh ep0
+printf '48 18\n' | bash run.sh ep0
 ```
 
 The entrypoint compiles the sources into `ep0/bin/` before executing `MDC`.

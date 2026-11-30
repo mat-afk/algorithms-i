@@ -103,17 +103,17 @@ From the repository root:
 
 ```bash
 # Read a board description from standard input
-./run.sh ep2
+bash run.sh ep2
 
 # Solve a supplied test by its numeric prefix
-./run.sh ep2 test 00
-./run.sh ep2 test 04
+bash run.sh ep2 test 00
+bash run.sh ep2 test 04
 
 # Solve a test and display the result with the supplied Plotter
-./run.sh ep2 plot 00
+bash run.sh ep2 plot 00
 
 # Pipe an empty 6-by-10 board directly to the solver
-printf '6 10 0\n' | ./run.sh ep2
+printf '6 10 0\n' | bash run.sh ep2
 ```
 
 The `plot` command opens a graphical window and therefore requires a display.

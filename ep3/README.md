@@ -110,10 +110,10 @@ From the repository root:
 
 ```bash
 # Generate the .out file associated with a supplied test
-./run.sh ep3 test 03a
+bash run.sh ep3 test 03a
 
 # Generate the output and open the graphical visualization
-./run.sh ep3 plot 03a
+bash run.sh ep3 plot 03a
 ```
 
 The test argument is a filename prefix: `03a`, for example, selects

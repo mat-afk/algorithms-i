@@ -104,12 +104,12 @@ Run these commands from the repository root:
 
 | Command | Purpose |
 | --- | --- |
-| `./run.sh ep4 test test0` | Run a sample with the treap |
-| `./run.sh ep4 test-base test0` | Run the same sample with the array baseline |
-| `./run.sh ep4 compare test0` | Compare results and elapsed times |
-| `./run.sh ep4 draw test0` | Visualize the sweep using the treap |
-| `./run.sh ep4 draw-base test0` | Visualize the sweep using the baseline |
-| `./run.sh ep4 compare-gen 1000` | Benchmark both implementations on generated input |
+| `bash run.sh ep4 test test0` | Run a sample with the treap |
+| `bash run.sh ep4 test-base test0` | Run the same sample with the array baseline |
+| `bash run.sh ep4 compare test0` | Compare results and elapsed times |
+| `bash run.sh ep4 draw test0` | Visualize the sweep using the treap |
+| `bash run.sh ep4 draw-base test0` | Visualize the sweep using the baseline |
+| `bash run.sh ep4 compare-gen 1000` | Benchmark both implementations on generated input |
 
 Replace `test0` with another prefix in [`io/`](io/), such as `test1` or `big1`.
 The visualization commands wait for a key press before each event.
