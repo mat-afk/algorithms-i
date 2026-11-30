@@ -16,11 +16,20 @@ case $1 in
         IN=$(find "../$IO" -name "$2*.in")
         java-introcs Driver --treap < $IN
         ;;
+    test-base)
+        IN=$(find "../$IO" -name "$2*.in")
+        java-introcs Driver < $IN
+        ;;
     draw)
+        IN=$(find "../$IO" -name "$2*.in")
+        java-introcs Driver --treap --draw < $IN
+        ;;
+    draw-base)
         IN=$(find "../$IO" -name "$2*.in")
         java-introcs Driver --draw < $IN
         ;;
     *)
-        java-introcs Driver
+        IN=$(find "../$IO" -name "$1*.in")
+        java-introcs Driver --treap < $IN
         ;;
     esac
