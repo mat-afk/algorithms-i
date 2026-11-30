@@ -42,7 +42,7 @@ public class Treap implements RangeIntSet {
     // - Caso base: o nó é nulo e criamos um novo;
     // - Se key < node.key, inserimos à esquerda. Se a nova árvore não obedecer à heap, fazemos uma rotação à direita;
     // - Senão, inserimos à direita. Se a nova árvore não obedecer à heap, fazemos uma rotação à esquerda.
-    private Node insertInto(Node node, int key) {
+    private static Node insertInto(Node node, int key) {
         if (node == null) {
             return new Node(key);
         }
@@ -120,7 +120,7 @@ public class Treap implements RangeIntSet {
     // Se o nó tem chave menor que lo, descartamos a árvore esquerda e procuramos na direita;
     // Se o nó tem chave maior que hi, descartamos a árvore direita e procuramos na esquerda;
     // Senão, o nó atual está examente no intervalo [lo, hi], então contamos este cruzamento mais aqueles à esquerda e à direita.
-    private int countFrom(Node node, int lo, int hi) {
+    private static int countFrom(Node node, int lo, int hi) {
         if (node == null) {
             return 0;
         }
