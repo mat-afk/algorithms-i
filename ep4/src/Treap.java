@@ -20,8 +20,8 @@ public class Treap implements RangeIntSet {
     }
 
     // Método recursivo auxiliar a insert:
-    // - Caso base: o nó é nulo e criamos um novo
-    // - Se key < node.key, inserimos à esquerda. Se a nova árvore não obedecer à heap, fazemos uma rotação à direita.
+    // - Caso base: o nó é nulo e criamos um novo;
+    // - Se key < node.key, inserimos à esquerda. Se a nova árvore não obedecer à heap, fazemos uma rotação à direita;
     // - Senão, inserimos à direita. Se a nova árvore não obedecer à heap, fazemos uma rotação à esquerda.
     private Node insertInto(Node node, int key) {
         if (node == null) {
@@ -91,8 +91,29 @@ public class Treap implements RangeIntSet {
         }
     }
 
-    // Vamos assumir lo < hi
+    // Vamos assumir lo < hi e contar os cruzamentos a partir da raiz.
     public int count(int lo, int hi) {
-        throw new UnsupportedOperationException("TODO");
+        return countFrom(root, lo, hi);
+    }
+
+    // Método recursivo auxiliar para count, contando os cruzamentos em [lo, hi] a partir de um dado nó.
+    // Caso base: se o nó é nulo, não há cruzamentos;
+    // Se o nó tem chave menor que lo, descartamos a árvore esquerda e procuramos na direita;
+    // Se o nó tem chave maior que hi, descartamos a árvore direita e procuramos na esquerda;
+    // Senão, o nó atual está examente no intervalo [lo, hi], então contamos este cruzamento mais aqueles à esquerda e à direita.
+    private int countFrom(Node node, int lo, int hi) {
+        if (node == null) {
+            return 0;
+        }
+
+        if (node.key < lo) {
+            return countFrom(node.right, lo, hi);
+        }
+
+        if (node.key > hi) {
+            return countFrom(node.right, lo, hi);
+        }
+
+        return 1 + countFrom(node.left, lo, hi) + countFrom(node.right, lo, hi);
     }
 }
