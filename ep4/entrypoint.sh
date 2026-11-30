@@ -12,23 +12,23 @@ javac-introcs -d $BIN $SRC/*.java
 cd $BIN
 
 case $1 in
-    test)
+    test|t)
         IN=$(find "../$IO" -name "$2*.in")
         java-introcs Driver --treap < $IN
         ;;
-    test-base)
+    test-base|tb)
         IN=$(find "../$IO" -name "$2*.in")
         java-introcs Driver < $IN
         ;;
-    draw)
+    draw|d)
         IN=$(find "../$IO" -name "$2*.in")
         java-introcs Driver --treap --draw < $IN
         ;;
-    draw-base)
+    draw-base|db)
         IN=$(find "../$IO" -name "$2*.in")
         java-introcs Driver --draw < $IN
         ;;
-    compare)
+    compare|comp|c)
         IN=$(find "../$IO" -name "$2*.in")
 
         if [[ -z "$IN" ]]; then
@@ -46,9 +46,25 @@ case $1 in
         echo "Treap:"
         /usr/bin/time -f "Tempo: %e s" java-introcs Driver --treap < "$IN"
         ;;
-    gen)
+    generate|gen|g)
         N=$2
         /usr/bin/time -f "Tempo: %e s" python3 ../gen_all_active.py $N | java-introcs Driver --treap
+        ;;
+    compare-gen|comp-gen|cg)
+        N=$2
+
+        echo "Comparando algoritmos com python3 gen_all_active.py $N:"
+        echo
+
+        IN="/tmp/test.in"
+        python3 ../gen_all_active.py $N > $IN
+
+        echo "Algoritmo ingênuo:"
+        /usr/bin/time -f "Tempo: %e s" java-introcs Driver < "$IN"
+
+        echo
+        echo "Treap:"
+        /usr/bin/time -f "Tempo: %e s" java-introcs Driver --treap < "$IN"
         ;;
     *)
         IN=$(find "../$IO" -name "$1*.in")
