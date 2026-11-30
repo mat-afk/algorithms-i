@@ -130,7 +130,7 @@ public class Treap implements RangeIntSet {
         }
 
         if (node.key > hi) {
-            return countFrom(node.right, lo, hi);
+            return countFrom(node.left, lo, hi);
         }
 
         return 1 + countFrom(node.left, lo, hi) + countFrom(node.right, lo, hi);
