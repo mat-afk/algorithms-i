@@ -16,11 +16,34 @@ public class Treap implements RangeIntSet {
     private Node root;
 
     public void insert(int key) {
-        throw new UnsupportedOperationException("TODO");
+        root = insertInto(root, key);
+    }
+
+    private Node insertInto(Node node, int key) {
+        if (node == null) {
+            return new Node(key);
+        }
+
+        if (key < node.key) {
+            node.left = insertInto(node.left, key);
+
+            if (node.left.priority > node.priority) {
+                node = rotateRight(node);
+            }
+        } else {
+            node.right = insertInto(node.right, key);
+
+            if (node.right.priority > node.priority) {
+                node = rotateLeft(node);
+            }
+        }
+
+        return node;
     }
 
     private static Node rotateRight(Node y) {
         Node x = y.left;
+
         y.left = x.right;
         x.right = y;
 
@@ -29,6 +52,7 @@ public class Treap implements RangeIntSet {
 
     private static Node rotateLeft(Node x) {
         Node y = x.right;
+
         x.right = y.left;
         y.left = x;
 
