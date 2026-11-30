@@ -19,6 +19,10 @@ public class Treap implements RangeIntSet {
         root = insertInto(root, key);
     }
 
+    // Método recursivo auxiliar a insert:
+    // - Caso base: o nó é nulo e criamos um novo
+    // - Se key < node.key, inserimos à esquerda. Se a nova árvore não obedecer à heap, fazemos uma rotação à direita.
+    // - Senão, inserimos à direita. Se a nova árvore não obedecer à heap, fazemos uma rotação à esquerda.
     private Node insertInto(Node node, int key) {
         if (node == null) {
             return new Node(key);
@@ -87,6 +91,7 @@ public class Treap implements RangeIntSet {
         }
     }
 
+    // Vamos assumir lo < hi
     public int count(int lo, int hi) {
         throw new UnsupportedOperationException("TODO");
     }
